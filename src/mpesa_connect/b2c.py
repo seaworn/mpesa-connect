@@ -5,7 +5,6 @@ import requests
 
 from .base import API, ErrorResult, Result
 from .enums import CommandID
-from .urls import PATH_B2C_PAYMENTREQUEST
 
 
 @dataclass
@@ -54,7 +53,7 @@ class B2C(API):
             "Occassion": occassion or "",
         }
         response = requests.post(
-            self.get_url(PATH_B2C_PAYMENTREQUEST),
+            f"{self.app.base_url}/mpesa/b2c/v1/paymentrequest",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )

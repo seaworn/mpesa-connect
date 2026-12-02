@@ -1,12 +1,10 @@
 from enum import Enum
 from typing import Any, Literal, Union
 
-from .urls import LIVE_URL, SANDBOX_URL
-
 
 class AppEnv(Enum):
-    LIVE = LIVE_URL
-    SANDBOX = SANDBOX_URL
+    LIVE = "https://api.safaricom.co.ke"
+    SANDBOX = "https://sandbox.safaricom.co.ke"
 
 
 class App:

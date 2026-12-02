@@ -5,7 +5,6 @@ import requests
 
 from .base import API, ErrorResult, Result
 from .enums import TransactionType
-from .urls import PATH_STKPUSH_PROCESSREQUEST, PATH_STKPUSHQUERY_QUERY
 from .utils import generate_password, str_now
 
 
@@ -56,7 +55,7 @@ class STKPush(API):
         pass_key: Optional[str] = None,
         access_token: Optional[str] = None,
     ) -> Union[STKPushResult, STKPushErrorResult]:
-        if not password:
+        if password is None:
             password, timestamp = self._generate_password(
                 business_short_code,
                 pass_key,
@@ -80,7 +79,7 @@ class STKPush(API):
             "TransactionDesc": transaction_desc,
         }
         response = requests.post(
-            self.get_url(PATH_STKPUSH_PROCESSREQUEST),
+            f"{self.app.base_url}/mpesa/stkpush/v1/processrequest",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )
@@ -99,7 +98,7 @@ class STKPush(API):
         pass_key: Optional[str] = None,
         access_token: Optional[str] = None,
     ) -> Union[STKPushQueryResult, STKPushQueryErrorResult]:
-        if not password:
+        if password is None:
             password, timestamp = self._generate_password(
                 business_short_code,
                 pass_key,
@@ -112,7 +111,7 @@ class STKPush(API):
             "CheckoutRequestID": checkout_request_id,
         }
         response = requests.post(
-            self.get_url(PATH_STKPUSHQUERY_QUERY),
+            f"{self.app.base_url}/mpesa/stkpushquery/v1/query",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )
@@ -127,7 +126,7 @@ class STKPush(API):
         pass_key: Optional[str],
         timestamp: Optional[str],
     ) -> Tuple[str, str]:
-        if not timestamp:
+        if timestamp is None:
             timestamp = str_now()
         return (
             generate_password(

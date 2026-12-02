@@ -5,7 +5,6 @@ import requests
 
 from .base import API, ErrorResult, Result
 from .enums import CommandID, IdentifierType
-from .urls import PATH_TRANSACTIONSTATUS_QUERY
 
 
 @dataclass
@@ -58,7 +57,7 @@ class TransactionStatus(API):
             "Occassion": occassion,
         }
         response = requests.post(
-            self.get_url(PATH_TRANSACTIONSTATUS_QUERY),
+            f"{self.app.base_url}/mpesa/transactionstatus/v1/query",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )

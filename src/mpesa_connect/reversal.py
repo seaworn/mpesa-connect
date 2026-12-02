@@ -5,7 +5,6 @@ import requests
 
 from .base import API, ErrorResult, Result
 from .enums import CommandID
-from .urls import PATH_REVERSAL_REQUEST
 
 
 @dataclass
@@ -54,7 +53,7 @@ class Reversal(API):
             "Occasion": occasion,
         }
         response = requests.post(
-            self.get_url(PATH_REVERSAL_REQUEST),
+            f"{self.app.base_url}/mpesa/reversal/v1/request",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )

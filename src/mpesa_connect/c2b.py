@@ -6,7 +6,6 @@ import requests
 from .app import AppEnv
 from .base import API, ErrorResult, Result
 from .enums import CommandID, ResponseType
-from .urls import PATH_C2B_REGISTERURL, PATH_C2B_SIMULATE
 
 
 @dataclass
@@ -52,7 +51,7 @@ class C2B(API):
             ),
         }
         response = requests.post(
-            self.get_url(PATH_C2B_REGISTERURL),
+            f"{self.app.base_url}/mpesa/c2b/v1/registerurl",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )
@@ -83,7 +82,7 @@ class C2B(API):
             "BillRefNumber": bill_ref_number,
         }
         response = requests.post(
-            self.get_url(PATH_C2B_SIMULATE),
+            f"{self.app.base_url}/mpesa/c2b/v1/simulate",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )

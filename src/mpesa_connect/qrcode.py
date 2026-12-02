@@ -5,7 +5,6 @@ import requests
 
 from .base import API, ErrorResult, Result
 from .enums import TrxCode
-from .urls import PATH_QRCODE_GENERATE
 
 
 @dataclass
@@ -41,7 +40,7 @@ class QRCode(API):
             "Size": size,
         }
         response = requests.post(
-            self.get_url(PATH_QRCODE_GENERATE),
+            f"{self.app.base_url}/mpesa/qrcode/v1/generate",
             headers={"Authorization": f"Bearer {access_token or self.access_token}"},
             json=payload,
         )

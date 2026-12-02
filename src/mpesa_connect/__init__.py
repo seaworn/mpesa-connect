@@ -6,7 +6,6 @@ from .account_balance import (
     AccountBalanceResult,
 )
 from .app import App, AppEnv
-from .authorization import OAuth, OAuthErrorResult, OAuthResult
 from .b2c import B2C, B2CErrorResult, B2CResult
 from .c2b import (
     C2B,
@@ -16,6 +15,7 @@ from .c2b import (
     C2BSimulateResult,
 )
 from .enums import CommandID, IdentifierType, ResponseType, TransactionType, TrxCode
+from .oauth import OAuth, OAuthErrorResult, OAuthResult
 from .qrcode import QRCode, QRCodeErrorResult, QRCodeResult
 from .reversal import Reversal, ReversalErrorResult, ReversalResult
 from .stkpush import (

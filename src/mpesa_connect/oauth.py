@@ -6,7 +6,6 @@ from requests.auth import HTTPBasicAuth
 
 from .app import App
 from .base import API, ErrorResult, Result
-from .urls import PATH_OAUTH_GENERATE
 
 
 @dataclass
@@ -26,7 +25,7 @@ class OAuth(API):
 
     def generate(self) -> Union[OAuthResult, OAuthErrorResult]:
         response = requests.get(
-            self.get_url(PATH_OAUTH_GENERATE),
+            f"{self.app.base_url}/oauth/v1/generate",
             {"grant_type": "client_credentials"},
             auth=HTTPBasicAuth(self.app.consumer_key, self.app.consumer_secret),
         )

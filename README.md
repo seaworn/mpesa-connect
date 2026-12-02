@@ -44,7 +44,7 @@ from mpesa_connect import OAuth
 
 oauth = OAuth(app)
 result = oauth.generate()
-if result.status_ok:
+if result.ok:
     access_token = result.access_token
 ```
 *You can attach this token to the api instance or include it as an argument to the api method call*
@@ -204,7 +204,7 @@ All API methods return either a `*Result` or `*ErrorResult` object based on whet
 
 The result object has a `response` property which is the raw [`requests.Response`](https://requests.readthedocs.io/en/latest/api/#requests.Response) object, plus various other properties corresponding to the json body of the response. 
 
-The result also has a `status_ok` property which you can use to discriminate between success and error results.
+The result also has a `ok` property which you can use to discriminate between success and error results.
 
 ## Running Tests
 

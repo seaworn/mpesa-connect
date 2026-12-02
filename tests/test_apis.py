@@ -28,9 +28,6 @@ from mpesa_connect import (
     TrxCode,
 )
 
-SANDBOX_URL = "https://sandbox.safaricom.co.ke"
-LIVE_URL = "https://api.safaricom.co.ke"
-
 
 @pytest.fixture(scope="module")
 def app() -> App:
@@ -39,20 +36,20 @@ def app() -> App:
 
 def test_app_env():
     kw = {"consumer_key": "", "consumer_secret": ""}
-    s0 = App(env=AppEnv.SANDBOX, **kw)
-    s1 = App(env="sandbox", **kw)
-    s2 = App.create_sandbox(**kw)
-    l0 = App(env=AppEnv.LIVE, **kw)
-    l1 = App(env="live", **kw)
-    l2 = App.create_live(**kw)
-    assert s0.base_url == s1.base_url == s2.base_url == SANDBOX_URL
-    assert l0.base_url == l1.base_url == l2.base_url == LIVE_URL
+    s1 = App(env=AppEnv.SANDBOX, **kw)
+    s2 = App(env="sandbox", **kw)
+    s3 = App.create_sandbox(**kw)
+    l1 = App(env=AppEnv.LIVE, **kw)
+    l2 = App(env="live", **kw)
+    l3 = App.create_live(**kw)
+    assert s1.base_url == s2.base_url == s3.base_url == "https://sandbox.safaricom.co.ke"
+    assert l1.base_url == l2.base_url == l3.base_url == "https://api.safaricom.co.ke"
 
 
 @responses.activate
 def test_authorization(app: App) -> None:
     responses.get(
-        f"{SANDBOX_URL}/oauth/v1/generate",
+        "https://sandbox.safaricom.co.ke/oauth/v1/generate",
         json={"access_token": "c9SQxWWhmdVRlyh0zh8gZDTkubVF", "expires_in": "3599"},
         status=200,
     )
@@ -61,7 +58,7 @@ def test_authorization(app: App) -> None:
     assert result.response.status_code == 200
     assert result == OAuthResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         access_token="c9SQxWWhmdVRlyh0zh8gZDTkubVF",
         expires_in="3599",
     )
@@ -70,7 +67,7 @@ def test_authorization(app: App) -> None:
 @responses.activate
 def test_stkpush_process_request(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/stkpush/v1/processrequest",
+        "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
         json={
             "MerchantRequestID": "29115-34620561-1",
             "CheckoutRequestID": "ws_CO_191220191020363925",
@@ -95,7 +92,7 @@ def test_stkpush_process_request(app: App) -> None:
     assert result.response.status_code == 200
     assert result == STKPushResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         merchant_request_id="29115-34620561-1",
         checkout_request_id="ws_CO_191220191020363925",
         response_code="0",
@@ -107,7 +104,7 @@ def test_stkpush_process_request(app: App) -> None:
 @responses.activate
 def test_stkpush_query(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/stkpushquery/v1/query",
+        "https://sandbox.safaricom.co.ke/mpesa/stkpushquery/v1/query",
         json={
             "ResponseCode": "0",
             "ResponseDescription": "The service request has been accepted successfully",
@@ -127,7 +124,7 @@ def test_stkpush_query(app: App) -> None:
     assert result.response.status_code == 200
     assert result == STKPushQueryResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         response_code="0",
         response_description="The service request has been accepted successfully",
         merchant_request_id="22205-34066-1",
@@ -140,7 +137,7 @@ def test_stkpush_query(app: App) -> None:
 @responses.activate
 def test_c2b_register_url(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/c2b/v1/registerurl",
+        "https://sandbox.safaricom.co.ke/mpesa/c2b/v1/registerurl",
         json={
             "OriginatorConversationID": "df2b-4546-bd46-7ed17f22e0b542692",
             "ResponseCode": "0",
@@ -157,7 +154,7 @@ def test_c2b_register_url(app: App) -> None:
     assert result.response.status_code == 200
     assert result == C2BResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         originator_conversation_id="df2b-4546-bd46-7ed17f22e0b542692",
         response_code="0",
         response_description="Success",
@@ -167,7 +164,7 @@ def test_c2b_register_url(app: App) -> None:
 @responses.activate
 def test_b2c_payment_request(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/b2c/v1/paymentrequest",
+        "https://sandbox.safaricom.co.ke/mpesa/b2c/v1/paymentrequest",
         json={
             "ConversationID": "AG_20250803_0100100304l06pxff5wk",
             "OriginatorConversationID": "2dc26700-cdce-41a8-9913-d8a35704cd48",
@@ -192,7 +189,7 @@ def test_b2c_payment_request(app: App) -> None:
     assert result.response.status_code == 200
     assert result == B2CResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         conversation_id="AG_20250803_0100100304l06pxff5wk",
         originator_conversation_id="2dc26700-cdce-41a8-9913-d8a35704cd48",
         response_code="0",
@@ -203,7 +200,7 @@ def test_b2c_payment_request(app: App) -> None:
 @responses.activate
 def test_account_balance_query(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/accountbalance/v1/query",
+        "https://sandbox.safaricom.co.ke/mpesa/accountbalance/v1/query",
         json={
             "OriginatorConversationID": "c9aa-485e-a88a-be3f936aa2bc42901",
             "ConversationID": "AG_20250803_0100200305b1x5r6deab",
@@ -225,7 +222,7 @@ def test_account_balance_query(app: App) -> None:
     assert result.response.status_code == 200
     assert result == AccountBalanceResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         originator_conversation_id="c9aa-485e-a88a-be3f936aa2bc42901",
         conversation_id="AG_20250803_0100200305b1x5r6deab",
         response_code="0",
@@ -236,7 +233,7 @@ def test_account_balance_query(app: App) -> None:
 @responses.activate
 def test_transaction_status_query(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/transactionstatus/v1/query",
+        "https://sandbox.safaricom.co.ke/mpesa/transactionstatus/v1/query",
         json={
             "ConversationID": "AG_20250803_0100100304l06pxff5wk",
             "OriginatorConversationID": "2dc26700-cdce-41a8-9913-d8a35704cd48",
@@ -261,7 +258,7 @@ def test_transaction_status_query(app: App) -> None:
     assert result.response.status_code == 200
     assert result == TransactionStatusResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         conversation_id="AG_20250803_0100100304l06pxff5wk",
         originator_conversation_id="2dc26700-cdce-41a8-9913-d8a35704cd48",
         response_code="0",
@@ -272,7 +269,7 @@ def test_transaction_status_query(app: App) -> None:
 @responses.activate
 def test_qrcode_generate(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/qrcode/v1/generate",
+        "https://sandbox.safaricom.co.ke/mpesa/qrcode/v1/generate",
         json={
             "ResponseCode": "00",
             "ResponseDescription": "QR Code Successfully Generated.",
@@ -291,7 +288,7 @@ def test_qrcode_generate(app: App) -> None:
     assert result.response.status_code == 200
     assert result == QRCodeResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         response_code="00",
         response_description="QR Code Successfully Generated.",
         qr_code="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",
@@ -301,7 +298,7 @@ def test_qrcode_generate(app: App) -> None:
 @responses.activate
 def test_reversal_request(app: App) -> None:
     responses.post(
-        f"{SANDBOX_URL}/mpesa/reversal/v1/request",
+        "https://sandbox.safaricom.co.ke/mpesa/reversal/v1/request",
         json={
             "OriginatorConversationID": "4943-4a92-8a23-82170f05ce2d45619",
             "ConversationID": "AG_20250811_010010651f2kfyahuotp",
@@ -326,7 +323,7 @@ def test_reversal_request(app: App) -> None:
     assert result.response.status_code == 200
     assert result == ReversalResult(
         response=result.response,
-        status_ok=True,
+        ok=True,
         originator_conversation_id="4943-4a92-8a23-82170f05ce2d45619",
         conversation_id="AG_20250811_010010651f2kfyahuotp",
         response_code="0",
